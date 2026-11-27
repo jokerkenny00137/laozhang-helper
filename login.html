@@ -373,7 +373,7 @@
       <!-- 提示信息 -->
       <div class="login-hint">
         <strong>演示账号</strong><br>
-        用户名：<code>admin</code> / 密码：<code>admin123</code><br>
+        用户名：<code>admin</code> / 密码：<code>change-me</code><br>
         <small>（生产环境请修改默认密码）</small>
       </div>
       
@@ -393,9 +393,10 @@
   <!-- JavaScript -->
   <script src="js/storage.js"></script>
   <script>
-    // 默认账号密码
-    const DEFAULT_USERNAME = 'admin';
-    const DEFAULT_PASSWORD = 'admin123';
+    // 演示账号密码（正式部署前请修改）
+    const DEMO_USERNAME = 'admin';
+    const DEMO_PASSWORD = 'change-me';
+    const DEMO_ADMIN_TOKEN = 'replace-with-your-random-token';
     
     // 检查是否已登录
     if (StorageManager.isLoggedIn()) {
@@ -443,9 +444,11 @@
       
       // 模拟登录延迟
       setTimeout(() => {
-        if (username === DEFAULT_USERNAME && password === DEFAULT_PASSWORD) {
+        if (username === DEMO_USERNAME && password === DEMO_PASSWORD) {
           // 登录成功
           StorageManager.setLoggedIn(true);
+          // 设置管理员 Token（需与 api/config.local.php 中的 auth_token 一致）
+          localStorage.setItem('lz_admin_token', DEMO_ADMIN_TOKEN);
           window.location.href = 'admin.html';
         } else {
           // 登录失败

@@ -1,9 +1,6 @@
 /**
  * chat.js - 老张工艺助手对话功能
- * 支持三种模式：
- * 1. iframe嵌入模式（推荐，免费）- 使用腾讯元器官方嵌入代码
- * 2. API调用模式 - 直接调用腾讯元器API（需要解决跨域）
- * 3. 模拟回复模式（演示用）- 本地预设回复
+ * 使用本地预设规则生成回复，不依赖任何外部 API。
  */
 
 // ==================== 对话管理器 ====================
@@ -14,59 +11,10 @@ const ChatManager = {
   inputElement: null,
   sendButton: null,
   clearButton: null,
-  
   // 状态
   isTyping: false,
   currentConversation: [],
   typingInterval: null,
-  
-  // API配置（腾讯元器）
-  // ⚠️ 安全提示：不要在代码中硬编码敏感信息！
-  // 这些配置将从 window.appConfig（config.js）动态加载
-  apiConfig: {
-    url: 'https://open.hunyuan.tencent.com/openapi/v1/agent/chat/completions',
-    appKey: '',
-    assistantId: '',
-    userId: ''
-  },
-  
-  // 初始化 API 配置（从全局配置加载）
-  initApiConfig() {
-    // 优先从 window.appConfig 加载
-    if (typeof window !== 'undefined' && window.appConfig?.YUANQI) {
-      this.apiConfig = {
-        url: 'api/chat-proxy.php', // 使用后端代理解决跨域
-        appKey: '', // 代理模式下不需要前端配置 key
-        assistantId: window.appConfig.YUANQI.ASSISTANT_ID || '',
-        userId: window.appConfig.YUANQI.USER_ID || ''
-      };
-    }
-    
-    // 检查是否配置了 Assistant ID
-    if (!this.apiConfig.assistantId) {
-      console.warn('Assistant ID 未配置，API 模式将不可用。请在 config.js 中配置 YUANQI.ASSISTANT_ID');
-    }
-  },
-  
-    // 获取配置（优先从服务器配置读取，其次 localStorage，最后默认值）
-  getConfig() {
-    const serverConfig = window.serverConfig || {};
-    const chatMode = serverConfig.chatMode || localStorage.getItem('lz_chat_mode') || 'api';
-    
-    // 获取 iframe URL：服务器配置 > localStorage > 全局配置 > 空字符串
-    const defaultIframeUrl = (typeof window !== 'undefined' && window.appConfig?.DEFAULT_IFRAME_URL) || '';
-    const iframeUrl = serverConfig.iframeUrl 
-      || localStorage.getItem('lz_iframe_url') 
-      || defaultIframeUrl;
-
-    return {
-      mode: chatMode,
-      iframe: {
-        url: iframeUrl,
-        containerId: 'yuanqi-iframe-container'
-      }
-    };
-  },
   
   // 初始化
   init() {
@@ -77,215 +25,12 @@ const ChatManager = {
     
     if (!this.messagesContainer) return;
     
-    // 初始化 API 配置（从全局配置加载）
-    this.initApiConfig();
-    
-    // 获取配置
-    const config = this.getConfig();
-    
-    // 根据模式初始化
-    if (config.mode === 'iframe' && config.iframe.url) {
-      this.initIframeMode();
-    } else if (config.mode === 'api') {
-      this.initApiMode();
-    } else {
-      this.initMockMode();
-    }
-  },
-  
-  // ========== iframe嵌入模式 ==========
-  
-  initIframeMode() {
-    console.log('使用iframe嵌入模式');
-    
-    // 隐藏原有的输入区域
-    const inputArea = document.querySelector('.chat-input-area');
-    if (inputArea) {
-      inputArea.style.display = 'none';
-    }
-    
-    // 清空消息区域
-    this.messagesContainer.innerHTML = '';
-    
-    // 获取配置
-    const config = this.getConfig();
-    
-    // 创建iframe容器
-    const iframeContainer = document.createElement('div');
-    iframeContainer.id = config.iframe.containerId;
-    iframeContainer.style.cssText = `
-      width: 100%;
-      height: 650px;
-      border: none;
-      overflow: hidden;
-      border-radius: 12px;
-    `;
-    
-    // 创建iframe
-    const iframe = document.createElement('iframe');
-    iframe.src = config.iframe.url;
-    iframe.style.cssText = `
-      width: 100%;
-      height: 100%;
-      min-height: 650px;
-      border: none;
-      border-radius: 12px;
-    `;
-    iframe.allow = 'microphone';
-    iframe.scrolling = 'auto';
-    
-    iframeContainer.appendChild(iframe);
-    this.messagesContainer.appendChild(iframeContainer);
-    
-    // 修改头部提示
     const headerStatus = document.querySelector('.chat-header-status span:last-child');
     if (headerStatus) {
-      headerStatus.textContent = '腾讯元器';
-    }
-  },
-  
-  // ========== API调用模式 ==========
-  
-  initApiMode() {
-    console.log('使用API调用模式');
-    
-    if (!this.inputElement) return;
-    
-    // 显示API模式标识
-    const headerStatus = document.querySelector('.chat-header-status span:last-child');
-    if (headerStatus) {
-      headerStatus.textContent = 'AI引擎';
+      headerStatus.textContent = '本地演示';
     }
     
-    // 绑定事件
-    this.bindEvents();
-    
-    // 加载历史对话
-    this.loadHistory();
-    
-    // 自动调整输入框高度
-    this.initAutoResize();
-    
-    // 添加系统提示
-    this.addSystemMessage('👋 我是老张！正在使用AI引擎为您服务。');
-  },
-  
-  // 添加系统消息
-  addSystemMessage(text) {
-    const div = document.createElement('div');
-    div.className = 'chat-message ai';
-    div.innerHTML = `
-      <div class="chat-avatar">张</div>
-      <div class="chat-bubble">
-        <p>${text}</p>
-      </div>
-    `;
-    this.messagesContainer.appendChild(div);
-    this.scrollToBottom();
-  },
-  
-  // 调用腾讯元器API
-  async callYuanqiAPI(message) {
-    try {
-      this.showTypingIndicator();
-      
-      console.log('调用API:', this.apiConfig.url);
-      console.log('Assistant ID:', this.apiConfig.assistantId);
-      
-      // 将message转换为数组格式
-      const messageText = typeof message === 'string' ? message : String(message);
-      
-      const requestBody = {
-        assistant_id: this.apiConfig.assistantId,
-        user_id: this.apiConfig.userId,
-        stream: false,
-        messages: [
-          {
-            role: 'user',
-            content: [
-              {
-                type: 'text',
-                text: messageText
-              }
-            ]
-          }
-        ]
-      };
-      
-      console.log('请求体:', requestBody);
-      
-      const response = await fetch(this.apiConfig.url, {
-        method: 'POST',
-        headers: {
-          'X-Source': 'openapi',
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${this.apiConfig.appKey}`
-        },
-        body: JSON.stringify(requestBody)
-      });
-      
-      this.removeTypingIndicator();
-      
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error('API错误:', response.status, errorText);
-        throw new Error(`API请求失败: ${response.status}`);
-      }
-      
-      const data = await response.json();
-      console.log('API完整响应:', JSON.stringify(data, null, 2));
-      
-      // 解析回复内容 - 根据腾讯元器API格式
-      let reply = '';
-      
-      // 尝试多种可能的响应格式
-      if (data.choices && data.choices[0]) {
-        const choice = data.choices[0];
-        if (choice.message && choice.message.content) {
-          const content = choice.message.content;
-          if (Array.isArray(content)) {
-            reply = content.map(item => {
-              if (typeof item === 'string') return item;
-              return item.text || item.value || '';
-            }).join('');
-          } else if (typeof content === 'string') {
-            reply = content;
-          }
-        } else if (choice.text) {
-          reply = choice.text;
-        }
-      } else if (data.output && data.output.text) {
-        reply = data.output.text;
-      } else if (data.result) {
-        reply = typeof data.result === 'string' ? data.result : JSON.stringify(data.result);
-      } else if (data.message && typeof data.message === 'string') {
-        reply = data.message;
-      } else if (data.data && data.data.text) {
-        reply = data.data.text;
-      }
-      
-      // 如果仍然没有解析到内容，显示原始响应供调试
-      if (!reply || reply.trim() === '') {
-        console.warn('无法解析API响应，原始数据:', data);
-        reply = '抱歉，我暂时无法回答这个问题。响应格式：' + JSON.stringify(data).substring(0, 100) + '...';
-      }
-      
-      // 使用打字机效果显示回复
-      this.typeMessage(reply);
-      
-    } catch (error) {
-      console.error('API调用失败:', error);
-      this.removeTypingIndicator();
-      
-      // 如果API调用失败，使用模拟回复
-      if (error.name === 'TypeError' || error.message.includes('Failed to fetch')) {
-        console.log('API调用失败，切换到模拟回复');
-        const mockResponse = this.getMockResponse(message);
-        this.typeMessage(mockResponse + '\n\n*(提示：API连接失败，当前为模拟回复)*');
-      } else {
-        this.addAIMessage('抱歉，服务器出了点小问题，请稍后再试。错误：' + error.message);
-      }
-    }
+    this.initMockMode();
   },
   
   // ========== 模拟回复模式 ==========
@@ -348,38 +93,24 @@ const ChatManager = {
     const message = this.inputElement.value.trim();
     if (!message) return;
     
-    // 添加用户消息
     this.addUserMessage(message);
     
-    // 清空输入框
     this.inputElement.value = '';
     this.inputElement.style.height = 'auto';
-    
-    // 显示loading状态
     this.showTypingIndicator();
     
-    // 根据模式调用不同的API
-    const config = this.getConfig();
-    
     try {
-      if (config.mode === 'api') {
-        // API模式：调用腾讯元器API
-        await this.callYuanqiAPI(message);
-      } else {
-        // 模拟模式：使用本地回复
-        await this.callMockAPI(message);
-      }
+      await this.callMockAPI(message);
     } catch (error) {
       console.error('回复生成失败:', error);
       this.removeTypingIndicator();
       this.addAIMessage('抱歉，出了点小问题，请稍后再试。');
     }
     
-    // 保存对话历史
     this.saveHistory();
   },
   
-  // 模拟API调用
+  // 生成本地回复
   async callMockAPI(message) {
     // 模拟网络延迟
     await new Promise(resolve => setTimeout(resolve, 800 + Math.random() * 800));

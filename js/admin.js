@@ -16,8 +16,6 @@ const AdminManager = {
     aboutContent: '',
     aboutImages: [],
     advantages: [],
-    chatMode: 'iframe',
-    iframeUrl: '',
     overview: null,
     tech: null,
     scenarios: null,
@@ -60,8 +58,6 @@ const AdminManager = {
         this.data.aboutContent = serverConfig.aboutContent || '';
         this.data.aboutImages = serverConfig.aboutImages || [];
         this.data.advantages = serverConfig.advantages || this.getDefaultAdvantages();
-        this.data.chatMode = serverConfig.chatMode || 'iframe';
-        this.data.iframeUrl = serverConfig.iframeUrl || 'https://yuanqi.tencent.com/webim/#/chat/edOjNA?appid=2055110454115566656&experience=true';
         this.data.overview = serverConfig.overview || this.getDefaultOverview();
         this.data.tech = serverConfig.tech || this.getDefaultTech();
         this.data.scenarios = serverConfig.scenarios || this.getDefaultScenarios();
@@ -89,8 +85,6 @@ const AdminManager = {
     this.data.aboutContent = '';
     this.data.aboutImages = [];
     this.data.advantages = this.getDefaultAdvantages();
-    this.data.chatMode = 'iframe';
-    this.data.iframeUrl = 'https://yuanqi.tencent.com/webim/#/chat/edOjNA?appid=2055110454115566656&experience=true';
     this.data.overview = this.getDefaultOverview();
     this.data.tech = this.getDefaultTech();
     this.data.scenarios = this.getDefaultScenarios();
@@ -103,7 +97,7 @@ const AdminManager = {
     return [
       { title: '老师傅人设', desc: '25年产线经验口语化讲解，不是冷冰冰的百科' },
       { title: '全网资源整合', desc: '视频+图文，B站/知乎/百科优质内容一键直达' },
-      { title: '零代码搭建', desc: '基于腾讯元器/Coze，低门槛快速部署' },
+      { title: '轻量部署', desc: '纯前端实现，低门槛快速部署' },
       { title: '工艺全覆盖', desc: '车铣钻磨、铸锻焊、热处理、特种加工全涵盖' }
     ];
   },
@@ -119,7 +113,7 @@ const AdminManager = {
         { icon: '🔍', title: '优质资源分散', desc: 'B站、知乎上的工艺知识良莠不齐，缺乏权威系统的学习平台。' }
       ],
       solutionTitle: '解决方案',
-      solutionContent: '老张工艺助手基于腾讯元器AI平台开发，以25年机加老师傅人设，用口语化方式讲解机械加工工艺。',
+      solutionContent: '老张工艺助手采用本地预设规则实现对话展示，以25年机加老师傅人设，用口语化方式讲解机械加工工艺。',
       image: ''
     };
   },
@@ -154,7 +148,7 @@ const AdminManager = {
     return {
       title: '关于我们',
       name: 'CICAS 参赛团队',
-      desc: '我们是一支热爱机械工程与人工智能的学生团队。\n本项目基于腾讯元器平台开发，融合大模型能力。',
+      desc: '我们是一支热爱机械工程与人工智能的学生团队。\n本项目采用纯前端本地规则实现对话展示。',
       stats: [
         { number: '25年', label: '虚拟经验' },
         { number: '100+', label: '工艺知识' },
@@ -203,12 +197,6 @@ const AdminManager = {
       bgAudioPreview: document.getElementById('bgAudioPreview'),
       bgAudioPlayer: document.getElementById('bgAudioPlayer'),
       removeBgAudio: document.getElementById('removeBgAudio'),
-      
-      // 对话模式设置
-      chatModeSelector: document.getElementById('chatModeSelector'),
-      modeOptions: document.querySelectorAll('.mode-option'),
-      iframeUrlSetting: document.getElementById('iframeUrlSetting'),
-      iframeUrlInput: document.getElementById('iframeUrlInput'),
       
       // 内容管理
       aboutTitle: document.getElementById('aboutTitle'),
@@ -267,8 +255,6 @@ const AdminManager = {
     this.data.aboutContent = StorageManager.getAboutContent();
     this.data.aboutImages = StorageManager.getAboutImages();
     this.data.advantages = StorageManager.getAdvantages();
-    this.data.chatMode = StorageManager.getChatMode();
-    this.data.iframeUrl = StorageManager.getIframeUrl();
   },
   
   // 初始化UI
@@ -314,38 +300,6 @@ const AdminManager = {
     // 初始化CTA
     this.renderCTAEditor();
     
-    // 初始化对话模式
-    this.initChatModeUI();
-  },
-  
-  // 初始化对话模式UI
-  initChatModeUI() {
-    // 设置模式选项选中状态
-    this.elements.modeOptions.forEach(option => {
-      option.classList.remove('selected');
-      if (option.dataset.mode === this.data.chatMode) {
-        option.classList.add('selected');
-      }
-    });
-    
-    // 设置iframe URL
-    if (this.elements.iframeUrlInput) {
-      this.elements.iframeUrlInput.value = this.data.iframeUrl || 'https://yuanqi.tencent.com/webim/#/chat/edOjNA?appid=2055110454115566656&experience=true';
-    }
-    
-    // 根据模式显示/隐藏iframe URL设置
-    this.toggleIframeUrlSetting();
-  },
-  
-  // 切换iframe URL设置的显示
-  toggleIframeUrlSetting() {
-    if (this.elements.iframeUrlSetting) {
-      if (this.data.chatMode === 'iframe') {
-        this.elements.iframeUrlSetting.style.display = 'block';
-      } else {
-        this.elements.iframeUrlSetting.style.display = 'none';
-      }
-    }
   },
   
   // 绑定事件
@@ -400,21 +354,6 @@ const AdminManager = {
         this.selectTheme(option.dataset.theme);
       });
     });
-    
-    // 对话模式选择
-    this.elements.modeOptions.forEach(option => {
-      option.addEventListener('click', () => {
-        this.selectChatMode(option.dataset.mode);
-      });
-    });
-    
-    // iframe URL输入框自动保存
-    if (this.elements.iframeUrlInput) {
-      this.elements.iframeUrlInput.addEventListener('blur', () => {
-        this.data.iframeUrl = this.elements.iframeUrlInput.value;
-        StorageManager.setIframeUrl(this.data.iframeUrl);
-      });
-    }
     
     // 背景图片上传
     if (this.elements.bgImageUpload) {
@@ -630,28 +569,6 @@ const AdminManager = {
         --theme-primary-light: ${colors.primaryLight};
       }
     `;
-  },
-  
-  // 选择对话模式
-  selectChatMode(mode) {
-    this.data.chatMode = mode;
-    
-    // 更新UI
-    this.elements.modeOptions.forEach(option => {
-      option.classList.remove('selected');
-      if (option.dataset.mode === mode) {
-        option.classList.add('selected');
-      }
-    });
-    
-    // 显示/隐藏iframe URL设置
-    this.toggleIframeUrlSetting();
-    
-    // 保存设置
-    StorageManager.setChatMode(mode);
-    
-    // 显示提示
-    this.showNotification(`已切换到${mode === 'iframe' ? '腾讯元器嵌入' : '本地模拟回复'}模式，刷新首页后生效`, 'success');
   },
   
   // 处理背景图片上传 - 上传到服务器
@@ -1072,9 +989,7 @@ const AdminManager = {
         tech: this.data.tech,
         scenarios: this.data.scenarios,
         team: this.data.team,
-        cta: this.data.cta,
-        chatMode: this.data.chatMode,
-        iframeUrl: this.elements.iframeUrlInput ? this.elements.iframeUrlInput.value : ''
+        cta: this.data.cta
       };
 
       // 保存到服务器

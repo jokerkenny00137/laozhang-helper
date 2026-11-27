@@ -621,44 +621,6 @@
           </div>
         </div>
 
-        <!-- 对话模式设置 -->
-        <div class="admin-card">
-          <h2 class="admin-card-title">对话模式</h2>
-          <div class="setting-item">
-            <label class="setting-label">选择对话模式</label>
-            <div class="mode-selector" id="chatModeSelector">
-              <div class="mode-option selected" data-mode="iframe">
-                <div class="mode-icon">🤖</div>
-                <div class="mode-info">
-                  <div class="mode-name">腾讯元器嵌入</div>
-                  <div class="mode-desc">使用官方iframe嵌入，最稳定的方案</div>
-                </div>
-              </div>
-              <div class="mode-option" data-mode="api">
-                <div class="mode-icon">⚡</div>
-                <div class="mode-info">
-                  <div class="mode-name">API直接调用</div>
-                  <div class="mode-desc">直接调用腾讯元器API，可能遇到跨域限制</div>
-                </div>
-              </div>
-              <div class="mode-option" data-mode="mock">
-                <div class="mode-icon">💬</div>
-                <div class="mode-info">
-                  <div class="mode-name">本地模拟回复</div>
-                  <div class="mode-desc">使用预设的本地回复，无需联网，适合演示</div>
-                </div>
-              </div>
-            </div>
-            <p class="setting-hint">切换模式后，刷新首页即可生效</p>
-          </div>
-          
-          <!-- iframe URL 设置 -->
-          <div class="setting-item" id="iframeUrlSetting">
-            <label class="setting-label">腾讯元器嵌入链接</label>
-            <input type="text" class="glass-input" id="iframeUrlInput" placeholder="https://yuanqi.tencent.com/webim/#/chat/...">
-            <p class="setting-hint">从腾讯元器控制台获取的网页嵌入链接</p>
-          </div>
-        </div>
       </div>
 
       <!-- 内容管理面板 -->

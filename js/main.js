@@ -510,19 +510,19 @@ const Utils = {
 
 // ==================== 页面初始化 ====================
 
-document.addEventListener('DOMContentLoaded', () => {
-  // 初始化主题
-  ThemeManager.init();
-  
+
+// ==================== 页面初始化 ====================
+
+document.addEventListener("DOMContentLoaded", async () => {
+  // 先从服务器加载配置（包含主题）
+  await BackgroundManager.initFromServer();
+
   // 初始化导航栏
   Navbar.init();
-  
+
   // 初始化平滑滚动
   SmoothScroll.init();
-  
+
   // 初始化粒子系统
   ParticleSystem.init();
-  
-  // 初始化背景
-  BackgroundManager.init();
 });

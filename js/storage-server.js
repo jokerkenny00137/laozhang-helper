@@ -119,20 +119,11 @@ const ServerStorage = {
     return this.cachedConfig?.advantages || [
       { title: '老师傅人设', desc: '25年产线经验口语化讲解' },
       { title: '全网资源整合', desc: '视频+图文优质内容一键直达' },
-      { title: '零代码搭建', desc: '基于腾讯元器低门槛部署' },
+      { title: '轻量部署', desc: '纯前端实现，低门槛部署' },
       { title: '工艺全覆盖', desc: '车铣钻磨铸锻焊热处理全涵盖' }
     ];
   },
   
-  // 获取对话模式
-  getChatMode() {
-    return this.cachedConfig?.chatMode || 'iframe';
-  },
-  
-  // 获取iframe URL
-  getIframeUrl() {
-    return this.cachedConfig?.iframeUrl || 'https://yuanqi.tencent.com/webim/#/chat/edOjNA?appid=2055110454115566656&experience=true';
-  }
 };
 
 // 导出

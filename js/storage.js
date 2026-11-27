@@ -13,9 +13,7 @@ const StorageManager = {
     ABOUT_CONTENT: 'lz_about_content',
     ABOUT_IMAGES: 'lz_about_images',
     ADVANTAGES: 'lz_advantages',
-    ADMIN_LOGGED_IN: 'lz_admin_logged_in',
-    CHAT_MODE: 'lz_chat_mode',
-    IFRAME_URL: 'lz_iframe_url'
+    ADMIN_LOGGED_IN: 'lz_admin_logged_in'
   },
   
   // ==================== 主题管理 ====================
@@ -175,7 +173,7 @@ const StorageManager = {
     const defaultAdvantages = [
       { title: '老师傅人设', desc: '25年产线经验口语化讲解，不是冷冰冰的百科' },
       { title: '全网资源整合', desc: '视频+图文，B站/知乎/百科优质内容一键直达' },
-      { title: '零代码搭建', desc: '基于腾讯元器/Coze，低门槛快速部署' },
+      { title: '轻量部署', desc: '纯前端实现，低门槛快速部署' },
       { title: '工艺全覆盖', desc: '车铣钻磨、铸锻焊、热处理、特种加工全涵盖' }
     ];
     
@@ -269,40 +267,7 @@ const StorageManager = {
   
   // ==================== 清除所有数据 ====================
   
-  // ==================== 对话模式 ====================
-  
-  /**
-   * 获取对话模式
-   * @returns {string} 'iframe' 或 'mock'
-   */
-  getChatMode() {
-    return localStorage.getItem(this.keys.CHAT_MODE) || 'iframe';
-  },
-  
-  /**
-   * 设置对话模式
-   * @param {string} mode - 'iframe' 或 'mock'
-   */
-  setChatMode(mode) {
-    localStorage.setItem(this.keys.CHAT_MODE, mode);
-  },
-  
-  /**
-   * 获取iframe嵌入链接
-   * @returns {string}
-   */
-  getIframeUrl() {
-    return localStorage.getItem(this.keys.IFRAME_URL) || '';
-  },
-  
-  /**
-   * 设置iframe嵌入链接
-   * @param {string} url
-   */
-  setIframeUrl(url) {
-    localStorage.setItem(this.keys.IFRAME_URL, url);
-  },
-  
+
   // ==================== 清除所有数据 ====================
   
   /**
